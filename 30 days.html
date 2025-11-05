@@ -1,0 +1,412 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Monthly Fuel Consumption Tracker</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            padding: 30px;
+        }
+        
+        h1 {
+            text-align: center;
+            color: #2c3e50;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #eee;
+        }
+        
+        .input-section {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 25px;
+            justify-content: space-between;
+        }
+        
+        .input-group {
+            flex: 1;
+            min-width: 200px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+        
+        input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+        }
+        
+        button {
+            background-color: #3498db;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: background-color 0.3s;
+        }
+        
+        button:hover {
+            background-color: #2980b9;
+        }
+        
+        .save-btn {
+            background-color: #2ecc71;
+            margin-top: 25px;
+            display: block;
+            width: 100%;
+            padding: 15px;
+        }
+        
+        .save-btn:hover {
+            background-color: #27ae60;
+        }
+        
+        .summary {
+            background-color: #f8f9fa;
+            padding: 20px;
+            border-radius: 5px;
+            margin-top: 20px;
+        }
+        
+        .summary h2 {
+            color: #2c3e50;
+            margin-bottom: 15px;
+        }
+        
+        .summary-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 30px;
+        }
+        
+        .data-table th, .data-table td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        .data-table th {
+            background-color: #f2f2f2;
+            font-weight: 600;
+        }
+        
+        .data-table tr:hover {
+            background-color: #f5f5f5;
+        }
+        
+        .delete-btn {
+            background-color: #e74c3c;
+            padding: 6px 12px;
+            font-size: 14px;
+        }
+        
+        .delete-btn:hover {
+            background-color: #c0392b;
+        }
+        
+        .month-selector {
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .month-selector select {
+            padding: 10px;
+            border-radius: 5px;
+            border: 1px solid #ddd;
+        }
+        
+        @media (max-width: 600px) {
+            .input-group {
+                min-width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Monthly Fuel Consumption Tracker</h1>
+        
+        <div class="month-selector">
+            <label for="month-select">Select Month:</label>
+            <select id="month-select">
+                <option value="0">January</option>
+                <option value="1">February</option>
+                <option value="2">March</option>
+                <option value="3">April</option>
+                <option value="4">May</option>
+                <option value="5">June</option>
+                <option value="6">July</option>
+                <option value="7">August</option>
+                <option value="8">September</option>
+                <option value="9">October</option>
+                <option value="10">November</option>
+                <option value="11">December</option>
+            </select>
+            <select id="year-select">
+                <!-- Options will be filled by JavaScript -->
+            </select>
+        </div>
+        
+        <div class="input-section">
+            <div class="input-group">
+                <label for="liters">Liters:</label>
+                <input type="number" id="liters" step="0.01" min="0" placeholder="Enter liters">
+            </div>
+            
+            <div class="input-group">
+                <label for="price">Price per Liter:</label>
+                <input type="number" id="price" step="0.01" min="0" placeholder="Enter price per liter">
+            </div>
+            
+            <div class="input-group">
+                <label for="date">Date:</label>
+                <input type="date" id="date">
+            </div>
+            
+            <div class="input-group" style="display: flex; align-items: flex-end;">
+                <button id="add-data">Add Data</button>
+            </div>
+        </div>
+        
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Liters</th>
+                    <th>Price/L</th>
+                    <th>Total</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody id="data-body">
+                <!-- Data rows will be added here -->
+            </tbody>
+        </table>
+        
+        <div class="summary">
+            <h2>Monthly Summary</h2>
+            <div class="summary-item">
+                <span>Total Liters:</span>
+                <span id="total-liters">0</span>
+            </div>
+            <div class="summary-item">
+                <span>Total Amount:</span>
+                <span id="total-amount">0.00</span>
+            </div>
+            <div class="summary-item">
+                <span>Average Price per Liter:</span>
+                <span id="avg-price">0.00</span>
+            </div>
+        </div>
+        
+        <button class="save-btn" id="save-data">Save Monthly Data</button>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Initialize year dropdown
+            const yearSelect = document.getElementById('year-select');
+            const currentYear = new Date().getFullYear();
+            for (let year = currentYear - 5; year <= currentYear + 1; year++) {
+                const option = document.createElement('option');
+                option.value = year;
+                option.textContent = year;
+                if (year === currentYear) option.selected = true;
+                yearSelect.appendChild(option);
+            }
+            
+            // Set today's date as default
+            const today = new Date();
+            const month = today.getMonth();
+            document.getElementById('month-select').value = month;
+            document.getElementById('date').valueAsDate = today;
+            
+            const litersInput = document.getElementById('liters');
+            const priceInput = document.getElementById('price');
+            const dateInput = document.getElementById('date');
+            const addButton = document.getElementById('add-data');
+            const saveButton = document.getElementById('save-data');
+            const dataBody = document.getElementById('data-body');
+            
+            let entries = [];
+            
+            // Load saved data for selected month/year
+            function loadData() {
+                const month = document.getElementById('month-select').value;
+                const year = document.getElementById('year-select').value;
+                const key = `fuel_data_${year}_${month}`;
+                const savedData = localStorage.getItem(key);
+                
+                entries = savedData ? JSON.parse(savedData) : [];
+                renderTable();
+                updateSummary();
+            }
+            
+            // Render the data table
+            function renderTable() {
+                dataBody.innerHTML = '';
+                
+                entries.forEach((entry, index) => {
+                    const row = document.createElement('tr');
+                    
+                    const dateCell = document.createElement('td');
+                    dateCell.textContent = new Date(entry.date).toLocaleDateString();
+                    
+                    const litersCell = document.createElement('td');
+                    litersCell.textContent = entry.liters;
+                    
+                    const priceCell = document.createElement('td');
+                    priceCell.textContent = entry.price.toFixed(2);
+                    
+                    const totalCell = document.createElement('td');
+                    totalCell.textContent = (entry.liters * entry.price).toFixed(2);
+                    
+                    const actionCell = document.createElement('td');
+                    const deleteButton = document.createElement('button');
+                    deleteButton.textContent = 'Delete';
+                    deleteButton.classList.add('delete-btn');
+                    deleteButton.addEventListener('click', () => {
+                        entries.splice(index, 1);
+                        saveData();
+                        renderTable();
+                        updateSummary();
+                    });
+                    actionCell.appendChild(deleteButton);
+                    
+                    row.appendChild(dateCell);
+                    row.appendChild(litersCell);
+                    row.appendChild(priceCell);
+                    row.appendChild(totalCell);
+                    row.appendChild(actionCell);
+                    
+                    dataBody.appendChild(row);
+                });
+            }
+            
+            // Update the summary section
+            function updateSummary() {
+                const totalLiters = entries.reduce((sum, entry) => sum + parseFloat(entry.liters), 0);
+                const totalAmount = entries.reduce((sum, entry) => sum + (parseFloat(entry.liters) * parseFloat(entry.price)), 0);
+                const avgPrice = totalLiters > 0 ? totalAmount / totalLiters : 0;
+                
+                document.getElementById('total-liters').textContent = totalLiters.toFixed(2);
+                document.getElementById('total-amount').textContent = totalAmount.toFixed(2);
+                document.getElementById('avg-price').textContent = avgPrice.toFixed(2);
+            }
+            
+            // Save data to localStorage
+            function saveData() {
+                const month = document.getElementById('month-select').value;
+                const year = document.getElementById('year-select').value;
+                const key = `fuel_data_${year}_${month}`;
+                localStorage.setItem(key, JSON.stringify(entries));
+            }
+            
+            // Add new data entry
+            addButton.addEventListener('click', function() {
+                const liters = parseFloat(litersInput.value);
+                const price = parseFloat(priceInput.value);
+                const date = dateInput.value;
+                
+                if (!liters || !price || !date) {
+                    alert('Please fill in all fields');
+                    return;
+                }
+                
+                if (liters <= 0 || price <= 0) {
+                    alert('Liters and price must be positive values');
+                    return;
+                }
+                
+                // Check if the selected date matches the current month/year selection
+                const entryDate = new Date(date);
+                const selectedMonth = parseInt(document.getElementById('month-select').value);
+                const selectedYear = parseInt(document.getElementById('year-select').value);
+                
+                if (entryDate.getMonth() !== selectedMonth || entryDate.getFullYear() !== selectedYear) {
+                    alert('The date must be in the selected month and year');
+                    return;
+                }
+                
+                entries.push({
+                    liters: liters,
+                    price: price,
+                    date: date
+                });
+                
+                saveData();
+                renderTable();
+                updateSummary();
+                
+                // Clear input fields
+                litersInput.value = '';
+                priceInput.value = '';
+            });
+            
+            // Save monthly data (in a real app, this might export or send data)
+            saveButton.addEventListener('click', function() {
+                if (entries.length === 0) {
+                    alert('No data to save for this month');
+                    return;
+                }
+                
+                const monthNames = [
+                    'January', 'February', 'March', 'April', 'May', 'June',
+                    'July', 'August', 'September', 'October', 'November', 'December'
+                ];
+                const month = document.getElementById('month-select').value;
+                const year = document.getElementById('year-select').value;
+                
+                alert(`Data for ${monthNames[month]} ${year} has been saved!`);
+            });
+            
+            // Load data when month/year selection changes
+            document.getElementById('month-select').addEventListener('change', loadData);
+            document.getElementById('year-select').addEventListener('change', loadData);
+            
+            // Initial data load
+            loadData();
+        });
+    </script>
+</body>
+</html>
